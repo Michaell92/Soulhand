@@ -33,6 +33,7 @@
         :player="game.ai"
         :hero-damage="heroDamage"
         :can-target-hero="canTargetHero"
+        :turn-ends-at="game.active === 'ai' ? onlineTurnEndsAt : null"
         @attack="attack('hero')"
       />
       <Battlefield
@@ -60,6 +61,7 @@
         :helpers="helpers"
         :can-draw="canDraw"
         :can-end="canEnd"
+        :turn-ends-at="game.active === 'user' ? onlineTurnEndsAt : null"
         @draw="drawCard"
         @play="playCard"
         @end="endTurn"
@@ -191,6 +193,7 @@ const {
   onlineRivalAway,
   onlineForfeit,
   onlineBusy,
+  onlineTurnEndsAt,
   findOnlineMatch,
   resumeOnlineMatch,
   leaveOnlineMatch,

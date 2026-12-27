@@ -144,6 +144,13 @@ export function useGame(presentMove, onTransition, onOnlineMatch) {
 
   // Pass automatically when nothing else is possible, as in a local match.
   function passOnlineTurn() {
+    // The server may have ended the turn while a card was still selected.
+    if (game.value.active !== "user") {
+      selection.value = null;
+      player.menu.value = null;
+      return;
+    }
+
     const moves = playerMoves.value;
     if (moves.length === 1 && moves[0].type === "endTurn") play(moves[0]);
   }
@@ -182,6 +189,7 @@ export function useGame(presentMove, onTransition, onOnlineMatch) {
     onlineRivalAway: online.onlineRivalAway,
     onlineForfeit: online.onlineForfeit,
     onlineBusy: online.onlineBusy,
+    onlineTurnEndsAt: online.onlineTurnEndsAt,
     resumeOnlineMatch: online.resumeOnlineMatch,
     findOnlineMatch,
     leaveOnlineMatch,

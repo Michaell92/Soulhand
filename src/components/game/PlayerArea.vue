@@ -8,7 +8,12 @@
         :selection="selection"
         @select="$emit('hero', $event)"
       />
-      <PlayerStats :hero="hero" :player="player" :phase="phase" />
+      <PlayerStats
+        :hero="hero"
+        :player="player"
+        :phase="phase"
+        :turn-ends-at="turnEndsAt"
+      />
     </div>
     <div class="cards hand">
       <div v-for="card in hand" :key="card.id" class="hand-card" @click.stop>
@@ -79,6 +84,7 @@ defineProps({
   selection: String,
   canDraw: Boolean,
   canEnd: Boolean,
+  turnEndsAt: { type: Number, default: null },
 });
 defineEmits(["draw", "play", "end", "open", "sell", "hero"]);
 </script>

@@ -280,3 +280,46 @@ test("starting an AI match tells the server the online one was left", (context) 
   assert.equal(table.view.onlineSeated.value, false);
   assert.ok(table.view.game.value.ai.hand[0].id);
 });
+
+test("the online turn timer follows the server and stops with the match", async (context) => {
+  const table = setup(context);
+  const { view } = table;
+  const game = createOnlineGame("razorBelle", "mossMarshal", () => 0);
+
+  view.findOnlineMatch("razorBelle");
+  table.socket().open();
+  table.socket().receive({
+    type: "start",
+    token: "secret",
+    view: onlineViewFor(game, "user"),
+    turnMsLeft: 60000,
+  });
+  assert.equal(view.onlineTurnEndsAt.value, Date.now() + 60000);
+
+  table.socket().receive({
+    type: "update",
+    actor: "user",
+    events: [],
+    view: { ...onlineViewFor(game, "user"), active: "ai" },
+    turnMsLeft: 45000,
+  });
+  await settle();
+  assert.equal(view.onlineTurnEndsAt.value, Date.now() + 45000);
+
+  view.startNewGame();
+  assert.equal(view.onlineTurnEndsAt.value, null);
+});
+
+test("a turn ended by the server clears the selected action", async (context) => {
+  const table = setup(context);
+  const { view } = table;
+  const game = update(table, start(table), "user", "draw");
+  await settle();
+
+  view.selectHero("heroAttack");
+  assert.equal(view.selection.value, "heroAttack");
+
+  update(table, game, "user", "endTurn");
+  await settle();
+  assert.equal(view.selection.value, null);
+});

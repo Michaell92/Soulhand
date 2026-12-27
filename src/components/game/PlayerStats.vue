@@ -92,6 +92,8 @@
       >
     </div>
     <p v-else-if="opponent" class="specialty">{{ hero.specialty }}</p>
+
+    <TurnTimer v-if="turnEndsAt" :ends-at="turnEndsAt" />
   </div>
 </template>
 <script setup>
@@ -107,6 +109,7 @@ import {
 } from "@lucide/vue";
 import { assets, rules } from "../../config/index.js";
 import { perilHealth } from "../../config/score.js";
+import TurnTimer from "./TurnTimer.vue";
 
 /* === Hero identity and resources === */
 const props = defineProps({
@@ -116,6 +119,8 @@ const props = defineProps({
   heroDamage: Number,
   phase: String,
   canTargetHero: Boolean,
+  // Only set in online matches, while this hero has the turn.
+  turnEndsAt: { type: Number, default: null },
 });
 defineEmits(["attack"]);
 const powerLabel = computed(() => {

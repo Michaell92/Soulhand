@@ -1,0 +1,73 @@
+// Sits beside the hero whose turn it is. Only used in online matches.
+.turn-timer {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 14px);
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #080d15e6;
+  box-shadow: 0 4px 18px #000a;
+  transform: translateY(-50%);
+
+  strong {
+    font: 700 22px var(--display);
+    color: var(--ivory);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 6;
+  }
+
+  .track {
+    stroke: #ffffff1f;
+  }
+
+  .remaining {
+    stroke: var(--accent);
+    stroke-dasharray: 100;
+    transition: stroke-dashoffset 1s linear;
+  }
+
+  &.hurry {
+    animation: hurry 1s ease-in-out infinite;
+
+    strong {
+      color: #ff8f7d;
+    }
+
+    .remaining {
+      stroke: #ff5843;
+    }
+  }
+}
+
+@keyframes hurry {
+  50% {
+    box-shadow: 0 0 22px 4px #ff4a3599;
+  }
+}
+
+// Small screens have no room beside the hero, so it moves onto the portrait.
+@media (max-width: 960px) {
+  .turn-timer {
+    top: -6px;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    transform: none;
+
+    strong {
+      font-size: 15px;
+    }
+  }
+}

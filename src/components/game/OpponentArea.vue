@@ -6,6 +6,7 @@
       :player="player"
       :hero-damage="heroDamage"
       :can-target-hero="canTargetHero"
+      :turn-ends-at="turnEndsAt"
       @attack="$emit('attack')"
     />
     <div
@@ -38,6 +39,7 @@ defineProps({
   player: { type: Object, required: true },
   heroDamage: Number,
   canTargetHero: Boolean,
+  turnEndsAt: { type: Number, default: null },
 });
 defineEmits(["attack"]);
 </script>

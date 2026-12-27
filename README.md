@@ -60,7 +60,7 @@ Each move returns structured events. `useGame` adds the turn and actor to the li
 
 ### Online play
 
-Online matches need a WebSocket game server, which is not part of the project yet. The client looks for it at `ws://localhost:8080` unless `VITE_ONLINE_URL` is set at build time. `src/config/online.js` holds the address and timings.
+Start the WebSocket game server with `node server/index.js`. The client looks for it at `ws://localhost:8080` unless `VITE_ONLINE_URL` is set at build time. `src/config/online.js` holds the address and timings.
 
 `src/services/gameEngine/onlineGame.js` wraps the engine for two people. The server keeps the full game, resolves moves with `applyOnlineMove` and sends each player only `onlineViewFor` and `onlineEventsFor`. `useOnlineGame` replaces the AI while an online match is on the board. Messages are JSON:
 
@@ -71,12 +71,14 @@ Online matches need a WebSocket game server, which is not part of the project ye
 | Client | `{ type: "move", move: { type, cardId, targetId } }` | Try a move. The server adds the side. |
 | Client | `{ type: "leave" }` | Forfeit. |
 | Server | `{ type: "waiting" }` | No opponent yet. |
-| Server | `{ type: "start", token, view }` | A match begins. |
-| Server | `{ type: "resume", token, view, history, rivalAway, forfeit }` | Replace the board after `rejoin` or a rejected move. |
-| Server | `{ type: "update", actor, events, view, forfeit }` | A move happened. `actor` is `user` or `ai` as this player sees it. |
+| Server | `{ type: "start", token, view, turnMsLeft }` | A match begins. |
+| Server | `{ type: "resume", token, view, history, turnMsLeft, rivalAway, forfeit }` | Replace the board after `rejoin` or a rejected move. |
+| Server | `{ type: "update", actor, events, view, turnMsLeft, forfeit }` | A move happened. `actor` is `user` or `ai` as this player sees it. |
 | Server | `{ type: "rival", away }` | The opponent dropped or returned. |
 | Server | `{ type: "expired" }` | The token has no match. |
 | Server | `{ type: "ping" }` | Sent every 10 seconds, also while waiting. |
+
+Each online turn lasts 60 seconds. When time runs out the server draws if needed and ends the turn. A player who disconnects forfeits after 60 seconds. Returning to a match with `rejoin` is not finished yet, so the server always answers `expired`.
 
 ### Local play
 

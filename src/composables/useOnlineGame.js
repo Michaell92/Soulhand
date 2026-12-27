@@ -41,6 +41,10 @@ export function useOnlineGame({
   const onlineSeated = ref(false);
   const onlineRivalAway = ref(false);
   const onlineForfeit = ref(false);
+
+  // When the current turn runs out, on this computer's clock.
+  const onlineTurnEndsAt = ref(null);
+
   const onlineBusy = computed(
     () => !["idle", "playing"].includes(onlineStatus.value)
   );
@@ -61,6 +65,7 @@ export function useOnlineGame({
     token = undefined;
     saveToken(null);
     onlineRivalAway.value = false;
+    onlineTurnEndsAt.value = null;
   }
 
   function failOnline(message) {
@@ -108,6 +113,7 @@ export function useOnlineGame({
     onlineSeated.value = true;
     onlineRivalAway.value = Boolean(message.rivalAway);
     onlineForfeit.value = Boolean(message.forfeit);
+    onlineTurnEndsAt.value = turnEndFrom(message);
     onlineStatus.value = "playing";
     onSeated?.({ resumed: message.type === "resume" });
     if (message.view.winner) finishOnlineMatch();
@@ -118,8 +124,15 @@ export function useOnlineGame({
     onlineStatus.value = "idle";
   }
 
+  // The server sends the time left instead of a clock time, because the clocks
+  // of two computers rarely agree.
+  function turnEndFrom({ turnMsLeft }) {
+    return turnMsLeft ? Date.now() + turnMsLeft : null;
+  }
+
   // Like a local move, the result appears once the strike lands.
-  async function showOnlineUpdate({ actor, events, view, forfeit }) {
+  async function showOnlineUpdate(message, turnEndsAt) {
+    const { actor, events, view, forfeit } = message;
     const current = session;
     const { turn } = game.value;
     let revealed = false;
@@ -132,6 +145,7 @@ export function useOnlineGame({
         events.map((event) => ({ ...event, turn, side: actor }))
       );
       onlineForfeit.value = Boolean(forfeit);
+      onlineTurnEndsAt.value = turnEndsAt;
       game.value = view;
       onTransition?.({ ...view, events });
     }
@@ -160,9 +174,14 @@ export function useOnlineGame({
         break;
       case "update": {
         // Moves can arrive faster than their animations play.
+        // Read the clock now. Waiting for animations must not add time.
+        const turnEndsAt = turnEndFrom(message);
         const current = session;
+
         queue = queue
-          .then(() => current === session && showOnlineUpdate(message))
+          .then(
+            () => current === session && showOnlineUpdate(message, turnEndsAt)
+          )
           .catch((error) => console.error(error));
         break;
       }
@@ -218,6 +237,7 @@ export function useOnlineGame({
     onlineRivalAway,
     onlineForfeit,
     onlineBusy,
+    onlineTurnEndsAt,
     findOnlineMatch,
     resumeOnlineMatch,
     sendOnlineMove,
